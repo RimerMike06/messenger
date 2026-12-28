@@ -27,6 +27,7 @@
     background: #0a1425;
   }
 
+  /* ─── Экран входа ─── */
   #setupScreen { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; }
   .setup-box {
     width: 100%; max-width: 400px;
@@ -73,6 +74,7 @@
   .invite-hint b { color: #d6ffe8; }
   .invite-reset { display: inline-block; margin-top: 6px; color: #ffb0b8; text-decoration: underline; cursor: pointer; font-size: 12px; }
 
+  /* ─── Чат ─── */
   #chatScreen { flex: 1; display: none; flex-direction: column; min-height: 0; }
   #topBar {
     display: flex; align-items: center; gap: 8px;
@@ -105,15 +107,45 @@
   .dot.online { background: #2ecc71; box-shadow: 0 0 6px #2ecc71; }
   .dot.offline { background: #e74c3c; }
 
+  /* Панель живого голосового эфира */
+  #voiceBar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 10px;
+    background: #113322; border-bottom: 1px solid #1e5738;
+    flex-shrink: 0;
+  }
+  .live-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #2ecc71; box-shadow: 0 0 8px #2ecc71;
+    animation: pulse 1.2s infinite;
+    flex-shrink: 0;
+  }
+  @keyframes pulse {
+    0% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(1.25); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  #voiceStatus { flex: 1; font-size: 13px; color: #b8f0d0; font-weight: 600; }
+  #voiceBar .icon-btn { width: 36px; height: 36px; font-size: 16px; }
+  #btnLeaveVoice { background: #6b1e28; border-color: #8c2a36; color: #ffb0b8; }
+
+  /* Область сообщений: прижатие к низу */
   #messages {
     flex: 1; min-height: 0; overflow-y: auto;
-    padding: 12px 10px 8px;
-    display: flex; flex-direction: column;
+    padding: 10px 10px 8px;
     background: radial-gradient(circle at 50% 0%, rgba(60,140,220,0.10), transparent 60%), #081425;
     scroll-behavior: smooth;
+    display: flex; flex-direction: column;
   }
-  .msg-row { display: flex; align-items: flex-end; gap: 6px; margin: 4px 0; }
+  #msgsInner {
+    display: flex; flex-direction: column;
+    margin-top: auto;
+    width: 100%;
+  }
+
+  .msg-row { display: flex; align-items: flex-end; gap: 6px; margin: 4px 0; width: 100%; }
   .msg-row.mine { justify-content: flex-end; }
+  .msg-row.other { justify-content: flex-start; }
   .msg-avatar {
     width: 28px; height: 28px; border-radius: 50%;
     flex-shrink: 0; object-fit: cover;
@@ -144,18 +176,45 @@
   .msg-img { display: block; max-width: 230px; max-height: 300px; border-radius: 11px; cursor: pointer; }
   .msg.has-img .time { padding: 0 4px; }
 
+  /* Голосовое сообщение */
+  .msg.voice-bubble { padding: 8px 10px 6px; min-width: 170px; }
+  .voice-msg { display: flex; align-items: center; gap: 9px; }
+  .voice-play {
+    width: 38px; height: 38px; flex-shrink: 0;
+    border-radius: 50%; border: none; cursor: pointer;
+    background: rgba(255,255,255,0.22); color: #fff;
+    font-size: 16px; display: flex; align-items: center; justify-content: center;
+    padding: 0; margin: 0;
+  }
+  .msg.other .voice-play { background: #2a5587; }
+  .voice-play:active { transform: scale(0.92); }
+  .voice-info { flex: 1; min-width: 0; }
+  .voice-bar {
+    height: 5px; border-radius: 3px;
+    background: rgba(255,255,255,0.25);
+    overflow: hidden; margin-bottom: 5px;
+  }
+  .msg.other .voice-bar { background: rgba(0,0,0,0.35); }
+  .voice-progress {
+    height: 100%; width: 0%;
+    background: #fff; border-radius: 3px;
+    transition: width 0.1s linear;
+  }
+  .msg.other .voice-progress { background: #7cc4ff; }
+  .voice-dur { font-size: 11px; opacity: 0.85; text-align: right; }
+
   .sys-msg { align-self: center; text-align: center; font-size: 12px; color: #7a97b3; background: rgba(0,0,0,0.25); padding: 4px 11px; border-radius: 12px; margin: 6px 0; max-width: 90%; }
 
   #inputBar { display: flex; align-items: flex-end; gap: 6px; padding: 8px 8px 10px; background: #10233d; border-top: 1px solid #1c3a5c; flex-shrink: 0; }
-  #btnPhoto {
-    width: 44px; height: 44px; flex-shrink: 0;
+  #btnPhoto, #btnVoice {
+    width: 42px; height: 44px; flex-shrink: 0;
     border-radius: 50%; border: 1px solid #284d78;
     background: #17365c; color: #cfe4ff;
-    font-size: 19px; cursor: pointer;
+    font-size: 18px; cursor: pointer;
     display: flex; align-items: center; justify-content: center;
     padding: 0; margin: 0;
   }
-  #btnPhoto:active { transform: scale(0.92); }
+  #btnPhoto:active, #btnVoice:active { transform: scale(0.92); }
   #msgInput {
     flex: 1; min-height: 44px; max-height: 104px;
     padding: 11px 13px; resize: none;
@@ -172,8 +231,26 @@
     display: flex; align-items: center; justify-content: center; padding: 0; margin: 0;
   }
   #btnSend:active { transform: scale(0.92); }
+
+  /* Панель записи голоса */
+  #recBar {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px 12px;
+    background: #10233d; border-top: 1px solid #1c3a5c;
+    flex-shrink: 0;
+  }
+  .rec-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: #e74c3c; flex-shrink: 0;
+    animation: pulse 1s infinite;
+  }
+  #recTime { font-size: 16px; font-weight: 700; color: #ff9aa5; min-width: 48px; }
+  .rec-hint { flex: 1; font-size: 13px; color: #8aa8c5; }
+  .send-rec { background: linear-gradient(180deg, #2ecc71, #1e8f4e) !important; border-color: #2ecc71 !important; color: #fff !important; }
+
   .hidden { display: none !important; }
 
+  /* Модальные окна */
   .modal-overlay {
     position: fixed; inset: 0; z-index: 9998;
     background: rgba(4, 10, 20, 0.72);
@@ -218,7 +295,6 @@
   }
   .warn-note { margin-top: 8px; font-size: 11px; color: #b8a04a; line-height: 1.4; text-align: center; }
 
-  /* Профиль */
   .profile-avatar-wrap { display: flex; flex-direction: column; align-items: center; margin-bottom: 6px; }
   .profile-avatar {
     width: 96px; height: 96px; border-radius: 50%;
@@ -229,11 +305,18 @@
   .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
   .profile-avatar span { font-size: 40px; color: #9bd3ff; }
 
-  /* Галерея */
   .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 8px; }
   .gallery-grid img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 8px; cursor: pointer; display: block; }
 
-  /* Просмотр фото */
+  .gallery-voice-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 10px; margin-top: 6px;
+    background: #081729; border: 1px solid #254b75; border-radius: 10px;
+  }
+  .gallery-voice-item .voice-play { width: 34px; height: 34px; font-size: 14px; background: #2a5587; }
+  .gallery-voice-meta { flex: 1; min-width: 0; font-size: 12px; color: #9fc5e8; }
+  .gallery-voice-meta b { color: #d8ecff; }
+
   .viewer {
     position: fixed; inset: 0; z-index: 10001;
     background: rgba(0,0,0,0.95);
@@ -306,18 +389,40 @@
           <span id="connText">Подключение...</span>
         </div>
       </div>
+      <button id="btnVoiceRoom" class="icon-btn" title="Живой голосовой чат (эфир)">🎙</button>
       <button id="btnShare" class="icon-btn" title="Поделиться комнатой">📤</button>
     </div>
 
-    <div id="messages"></div>
+    <div id="voiceBar" class="hidden">
+      <span class="live-dot"></span>
+      <span id="voiceStatus">Голосовой эфир</span>
+      <button id="btnMute" class="icon-btn" title="Микрофон">🎤</button>
+      <button id="btnLeaveVoice" class="icon-btn" title="Выйти из эфира">📴</button>
+    </div>
+
+    <div id="messages">
+      <div id="msgsInner"></div>
+    </div>
 
     <div id="inputBar">
       <button id="btnPhoto" title="Отправить фото">📷</button>
+      <button id="btnVoice" title="Голосовое сообщение">🎤</button>
       <textarea id="msgInput" rows="1" placeholder="Сообщение..." autocomplete="off"></textarea>
       <button id="btnSend" title="Отправить">➤</button>
     </div>
+
+    <div id="recBar" class="hidden">
+      <span class="rec-dot"></span>
+      <span id="recTime">0:00</span>
+      <span class="rec-hint">Идёт запись голоса...</span>
+      <button id="btnRecCancel" class="icon-btn" title="Отмена">✕</button>
+      <button id="btnRecSend" class="icon-btn send-rec" title="Отправить">➤</button>
+    </div>
   </div>
 </div>
+
+<!-- Скрытый контейнер для удалённых аудиопотоков WebRTC -->
+<div id="remoteAudios" style="display:none"></div>
 
 <!-- Профиль -->
 <div id="profileModal" class="modal-overlay hidden">
@@ -334,7 +439,7 @@
     <input id="profileNick" type="text" maxlength="24">
     <label>Телефон</label>
     <input id="profilePhone" type="text" inputmode="tel" maxlength="22">
-    <button id="btnOpenGallery" class="btn-secondary" style="margin-top:14px;">🖼 Галерея комнаты</button>
+    <button id="btnOpenGallery" class="btn-secondary" style="margin-top:14px;">🖼 Галерея и медиа комнаты</button>
     <button id="btnSaveProfile" class="btn-primary">Сохранить</button>
     <button id="btnCloseProfile" class="btn-cancel">Закрыть</button>
   </div>
@@ -346,6 +451,10 @@
     <div class="modal-title">Галерея комнаты</div>
     <div id="galleryGrid" class="gallery-grid"></div>
     <div id="galleryEmpty" class="share-hint">Пока нет фотографий в этой комнате.</div>
+    <div id="galleryVoiceSection" style="display:none;">
+      <div class="section-title">🎤 Голосовые сообщения</div>
+      <div id="galleryVoiceList"></div>
+    </div>
     <button id="btnCloseGallery" class="btn-cancel">Закрыть</button>
   </div>
 </div>
@@ -421,14 +530,33 @@ if (!myId) {
 }
 let myAvatar = localStorage.getItem("msgr_avatar") || "";
 let myAvatarSmall = localStorage.getItem("msgr_avatar_small") || "";
-let avatars = {}; // key (uid or nick) -> small dataURL
+let avatars = {};
+
+// Аудиоплеер (один активный)
+let currentAudio = null, currentAudioId = null, currentAudioBtn = null, currentAudioProg = null;
+
+// Запись голоса
+let recMediaRecorder = null;
+let recChunks = [];
+let recStream = null;
+let recStartTs = 0;
+let recTimer = null;
+let recCancelled = false;
+
+// Живой голос (WebRTC)
+let voiceActive = false;
+let localStream = null;
+let pcs = {};
+let pendingIce = {};
+let remoteAudios = {};
+let voiceMuted = false;
+let voicePeers = {};
 
 const BROKERS = [
   "wss://broker.emqx.io:8084/mqtt",
   "wss://broker.hivemq.com:8884/mqtt"
 ];
 
-// ─── Загрузка MQTT.js ───
 function loadScript(src) {
   return new Promise((resolve, reject) => {
     const s = document.createElement("script");
@@ -451,7 +579,6 @@ async function ensureMqtt() {
   throw new Error("Не удалось загрузить MQTT. Проверьте интернет.");
 }
 
-// ─── Base64 ───
 function bytesToB64(bytes) {
   let bin = "";
   for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
@@ -628,7 +755,6 @@ async function parseInviteFromUrl() {
   } catch (e) {}
 }
 
-// ─── Сжатие изображений ───
 function compressImageFile(file, maxDim, startQuality, maxDataUrlLen) {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -716,7 +842,7 @@ function updateAvatarsInDom(key) {
 }
 
 // ─── История ───
-function histKey() { return "msgr_hist_v2_" + topic; }
+function histKey() { return "msgr_hist_v3_" + topic; }
 function loadHistory() {
   try {
     const arr = JSON.parse(localStorage.getItem(histKey()) || "[]");
@@ -731,7 +857,7 @@ function saveHistory() {
   let arr = history.slice(-150);
   if (tryWrite(arr)) { history = arr; return; }
   while (arr.length > 0) {
-    const idx = arr.findIndex(x => x.kind === "img");
+    const idx = arr.findIndex(x => x.kind === "img" || x.kind === "voice");
     if (idx === -1) break;
     arr.splice(idx, 1);
     if (tryWrite(arr)) { history = arr; return; }
@@ -745,21 +871,65 @@ function historyMsgFrom(m) {
     id: m.id, from: m.from, uid: m.uid || "",
     text: m.text || "", ts: m.ts,
     kind: m.kind || "text",
-    data: m.kind === "img" ? (m.data || "") : "",
+    data: (m.kind === "img" || m.kind === "voice") ? (m.data || "") : "",
+    dur: m.dur || 0,
     av: m.av || ""
   };
 }
 
 // ─── Рендер сообщений ───
 function fmtTime(ts) { return new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); }
+function fmtDur(sec) {
+  sec = Math.max(0, Math.floor(sec || 0));
+  return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
+}
 function scrollBottom(instant) {
   const box = $("messages");
   box.scrollTo({ top: box.scrollHeight, behavior: instant ? "auto" : "smooth" });
 }
-
 function isMine(m) {
   if (m.uid && myId) return m.uid === myId;
   return m.from === nick;
+}
+
+// ─── Аудиоплеер ───
+function stopCurrentAudio() {
+  if (currentAudio) {
+    try { currentAudio.pause(); currentAudio.currentTime = 0; } catch {}
+    if (currentAudioBtn) currentAudioBtn.textContent = "▶";
+    if (currentAudioProg) currentAudioProg.style.width = "0%";
+    currentAudio = null; currentAudioId = null; currentAudioBtn = null; currentAudioProg = null;
+  }
+}
+function playVoice(m, btn, prog, durEl) {
+  if (currentAudioId === m.id && currentAudio && !currentAudio.paused) {
+    stopCurrentAudio();
+    return;
+  }
+  stopCurrentAudio();
+  const audio = new Audio(m.data);
+  currentAudio = audio; currentAudioId = m.id; currentAudioBtn = btn; currentAudioProg = prog;
+  btn.textContent = "⏸";
+  audio.ontimeupdate = () => {
+    if (audio.duration && isFinite(audio.duration)) {
+      prog.style.width = Math.min(100, (audio.currentTime / audio.duration) * 100) + "%";
+      durEl.textContent = fmtDur(audio.duration - audio.currentTime);
+    }
+  };
+  audio.onended = () => {
+    if (currentAudioId === m.id) {
+      btn.textContent = "▶";
+      prog.style.width = "0%";
+      durEl.textContent = fmtDur(m.dur || 0);
+      currentAudio = null; currentAudioId = null; currentAudioBtn = null; currentAudioProg = null;
+    }
+  };
+  audio.onerror = () => {
+    btn.textContent = "▶";
+    showToast("Ошибка воспроизведения");
+    stopCurrentAudio();
+  };
+  audio.play().catch(() => { showToast("Нажмите ещё раз для воспроизведения"); });
 }
 
 function appendMsg(m, opts = {}) {
@@ -790,8 +960,30 @@ function appendMsg(m, opts = {}) {
     img.className = "msg-img";
     img.src = m.data;
     img.alt = "Фото";
+    img.onload = () => { if (opts.noScroll) scrollBottom(true); };
     img.onclick = () => openViewer(m.data);
     bubble.appendChild(img);
+  } else if (m.kind === "voice" && m.data) {
+    bubble.classList.add("voice-bubble");
+    const vBox = document.createElement("div");
+    vBox.className = "voice-msg";
+    const playBtn = document.createElement("button");
+    playBtn.className = "voice-play";
+    playBtn.textContent = "▶";
+    const info = document.createElement("div");
+    info.className = "voice-info";
+    const bar = document.createElement("div");
+    bar.className = "voice-bar";
+    const prog = document.createElement("div");
+    prog.className = "voice-progress";
+    bar.appendChild(prog);
+    const durEl = document.createElement("div");
+    durEl.className = "voice-dur";
+    durEl.textContent = fmtDur(m.dur || 0);
+    info.appendChild(bar); info.appendChild(durEl);
+    vBox.appendChild(playBtn); vBox.appendChild(info);
+    bubble.appendChild(vBox);
+    playBtn.onclick = () => playVoice(m, playBtn, prog, durEl);
   } else {
     const textEl = document.createElement("div");
     textEl.className = "text";
@@ -805,7 +997,7 @@ function appendMsg(m, opts = {}) {
   bubble.appendChild(timeEl);
 
   row.appendChild(bubble);
-  $("messages").appendChild(row);
+  $("msgsInner").appendChild(row);
   if (!opts.noScroll) scrollBottom();
 }
 
@@ -916,6 +1108,11 @@ function connectMqtt() {
       return;
     }
 
+    if (obj.t === "rtc_sig") {
+      await handleRtcSignal(obj);
+      return;
+    }
+
     if (obj.t === "msg") {
       addMessage(obj, { save: true, sound: true });
     }
@@ -928,11 +1125,14 @@ function publishRaw(encryptedStr) {
   return true;
 }
 
+async function sendEncrypted(obj) {
+  const enc = await encryptObj(obj);
+  return publishRaw(enc);
+}
+
 async function broadcastAvatar() {
   if (!client || !connected) return;
-  const pkt = { t: "avatar", uid: myId, from: nick, av: myAvatarSmall || "", ts: Date.now() };
-  const enc = await encryptObj(pkt);
-  publishRaw(enc);
+  await sendEncrypted({ t: "avatar", uid: myId, from: nick, av: myAvatarSmall || "", ts: Date.now() });
 }
 
 // ─── Отправка текста ───
@@ -957,8 +1157,8 @@ async function sendMessage() {
   history.push(historyMsgFrom(m));
   saveHistory();
 
-  const enc = await encryptObj(m);
-  if (!publishRaw(enc)) setStatus("Нет сети — отправим при подключении", "");
+  await sendEncrypted(m);
+  if (!connected) setStatus("Нет сети — отправим при подключении", "");
 
   input.focus();
   scrollBottom();
@@ -984,11 +1184,367 @@ async function sendPhotoFile(file) {
     history.push(historyMsgFrom(m));
     saveHistory();
 
-    const enc = await encryptObj(m);
-    if (!publishRaw(enc)) setStatus("Нет сети — отправим при подключении", "");
+    await sendEncrypted(m);
+    if (!connected) setStatus("Нет сети — отправим при подключении", "");
     scrollBottom();
   } catch (e) {
     showToast("Не удалось отправить фото");
+  }
+}
+
+// ─── Голосовые сообщения (запись) ───
+function pickAudioMime() {
+  if (!window.MediaRecorder) return "";
+  const list = [
+    "audio/webm;codecs=opus",
+    "audio/webm",
+    "audio/ogg;codecs=opus",
+    "audio/mp4",
+    "audio/mp4;codecs=mp4a.40.2",
+    ""
+  ];
+  for (const t of list) {
+    if (!t || MediaRecorder.isTypeSupported(t)) return t;
+  }
+  return "";
+}
+function blobToDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => resolve(fr.result);
+    fr.onerror = () => reject(new Error("Ошибка чтения аудио"));
+    fr.readAsDataURL(blob);
+  });
+}
+
+function showRecUI() {
+  $("inputBar").classList.add("hidden");
+  $("recBar").classList.remove("hidden");
+  $("recTime").textContent = "0:00";
+}
+function stopRecUI() {
+  $("recBar").classList.add("hidden");
+  $("inputBar").classList.remove("hidden");
+  if (recTimer) { clearInterval(recTimer); recTimer = null; }
+}
+function startRecTimer() {
+  if (recTimer) clearInterval(recTimer);
+  const upd = () => {
+    const sec = Math.floor((Date.now() - recStartTs) / 1000);
+    $("recTime").textContent = fmtDur(sec);
+    if (sec >= 60) stopRecording(false);
+  };
+  upd();
+  recTimer = setInterval(upd, 250);
+}
+
+async function startRecording() {
+  if (recMediaRecorder) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+    showToast("Запись голоса не поддерживается на этом устройстве");
+    return;
+  }
+  try {
+    recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (e) {
+    showToast("Нет доступа к микрофону. Разрешите доступ в настройках.");
+    return;
+  }
+  const mime = pickAudioMime();
+  const opts = { audioBitsPerSecond: 24000 };
+  if (mime) opts.mimeType = mime;
+  try {
+    recMediaRecorder = new MediaRecorder(recStream, opts);
+  } catch (e) {
+    try { recMediaRecorder = new MediaRecorder(recStream); }
+    catch (e2) { showToast("Не удалось запустить запись"); stopMicStream(); return; }
+  }
+  recChunks = [];
+  recCancelled = false;
+  recMediaRecorder.ondataavailable = e => {
+    if (e.data && e.data.size > 0) recChunks.push(e.data);
+  };
+  recMediaRecorder.onstop = async () => {
+    const chunks = recChunks.slice();
+    const dur = Math.max(1, Math.round((Date.now() - recStartTs) / 1000));
+    stopRecUI();
+    stopMicStream();
+    recMediaRecorder = null;
+
+    if (recCancelled) return;
+    if (!chunks.length) { showToast("Запись пустая"); return; }
+
+    const blob = new Blob(chunks, { type: chunks[0].type || mime || "audio/webm" });
+    if (blob.size > 200000) {
+      showToast("Запись слишком длинная");
+      return;
+    }
+    try {
+      const dataUrl = await blobToDataUrl(blob);
+      await sendVoiceMessage(dataUrl, dur);
+    } catch (e) {
+      showToast("Не удалось отправить голосовое");
+    }
+  };
+
+  recStartTs = Date.now();
+  recMediaRecorder.start();
+  showRecUI();
+  startRecTimer();
+}
+
+function stopMicStream() {
+  if (recStream) {
+    try { recStream.getTracks().forEach(t => t.stop()); } catch {}
+    recStream = null;
+  }
+}
+function stopRecording(cancel) {
+  if (!recMediaRecorder) return;
+  recCancelled = !!cancel;
+  try { recMediaRecorder.stop(); } catch {}
+}
+
+async function sendVoiceMessage(dataUrl, dur) {
+  const m = {
+    t: "msg", kind: "voice",
+    id: Date.now() + "_" + Math.random().toString(36).slice(2, 8),
+    uid: myId, from: nick,
+    av: myAvatarSmall || "",
+    data: dataUrl,
+    dur: dur,
+    text: "",
+    ts: Date.now()
+  };
+
+  seenIds.add(m.id);
+  appendMsg(m);
+  history.push(historyMsgFrom(m));
+  saveHistory();
+
+  await sendEncrypted(m);
+  if (!connected) setStatus("Нет сети — отправим при подключении", "");
+  scrollBottom();
+}
+
+// ─── Живой голосовой чат (WebRTC) ───
+function updateVoiceStatus() {
+  if (!voiceActive) return;
+  const connectedPeers = Object.keys(pcs).filter(id => {
+    const pc = pcs[id];
+    return pc && (pc.connectionState === "connected" || pc.connectionState === "completed");
+  }).length;
+  const total = connectedPeers + 1;
+  $("voiceStatus").textContent = connectedPeers > 0
+    ? "В эфире: " + total + " чел."
+    : "Ожидание собеседников...";
+}
+
+async function joinVoiceRoom() {
+  if (voiceActive) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.RTCPeerConnection) {
+    showToast("Голосовой эфир не поддерживается устройством");
+    return;
+  }
+  try {
+    localStream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      video: false
+    });
+  } catch (e) {
+    showToast("Нет доступа к микрофону для эфира");
+    return;
+  }
+  voiceActive = true;
+  voiceMuted = false;
+  voicePeers = {};
+  pcs = {};
+  pendingIce = {};
+  $("voiceBar").classList.remove("hidden");
+  $("btnVoiceRoom").style.background = "#1e8f4e";
+  $("btnVoiceRoom").style.borderColor = "#2ecc71";
+  $("btnMute").textContent = "🎤";
+  updateVoiceStatus();
+
+  await sendEncrypted({
+    t: "rtc_sig", type: "presence", state: "join",
+    uid: myId, from: nick
+  });
+}
+
+function closePeer(peerId) {
+  const pc = pcs[peerId];
+  if (pc) {
+    try { pc.onicecandidate = null; pc.ontrack = null; pc.close(); } catch {}
+    delete pcs[peerId];
+  }
+  delete pendingIce[peerId];
+  const audio = remoteAudios[peerId];
+  if (audio) {
+    try { audio.pause(); audio.srcObject = null; audio.remove(); } catch {}
+    delete remoteAudios[peerId];
+  }
+  delete voicePeers[peerId];
+}
+
+function leaveVoiceRoom(sendSignal = true) {
+  if (!voiceActive && !localStream && !Object.keys(pcs).length) return;
+  if (sendSignal && client && connected) {
+    sendEncrypted({ t: "rtc_sig", type: "presence", state: "leave", uid: myId, from: nick }).catch(() => {});
+  }
+  voiceActive = false;
+  Object.keys(pcs).forEach(closePeer);
+  pcs = {};
+  remoteAudios = {};
+  voicePeers = {};
+  if (localStream) {
+    try { localStream.getTracks().forEach(t => t.stop()); } catch {}
+    localStream = null;
+  }
+  $("voiceBar").classList.add("hidden");
+  $("btnVoiceRoom").style.background = "";
+  $("btnVoiceRoom").style.borderColor = "";
+}
+
+function createPeer(peerId, initiator) {
+  if (pcs[peerId]) {
+    const existing = pcs[peerId];
+    if (existing.connectionState !== "failed" && existing.connectionState !== "closed") {
+      return existing;
+    }
+    closePeer(peerId);
+  }
+
+  const pc = new RTCPeerConnection({
+    iceServers: [
+      { urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }
+    ]
+  });
+  pcs[peerId] = pc;
+
+  if (localStream) {
+    localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+  }
+
+  pc.onicecandidate = e => {
+    if (e.candidate) {
+      sendEncrypted({
+        t: "rtc_sig", type: "ice", uid: myId, to: peerId,
+        candidate: e.candidate
+      }).catch(() => {});
+    }
+  };
+
+  pc.ontrack = e => {
+    const stream = (e.streams && e.streams[0]) ? e.streams[0] : new MediaStream([e.track]);
+    let audio = remoteAudios[peerId];
+    if (!audio) {
+      audio = document.createElement("audio");
+      audio.autoplay = true;
+      audio.playsInline = true;
+      audio.style.display = "none";
+      $("remoteAudios").appendChild(audio);
+      remoteAudios[peerId] = audio;
+    }
+    audio.srcObject = stream;
+    audio.play().catch(() => {});
+    updateVoiceStatus();
+  };
+
+  pc.onconnectionstatechange = () => {
+    updateVoiceStatus();
+    if (pc.connectionState === "failed" || pc.connectionState === "closed") {
+      // не закрываем сразу, но обновим статус
+    }
+  };
+
+  if (initiator) {
+    (async () => {
+      try {
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        await sendEncrypted({
+          t: "rtc_sig", type: "offer", uid: myId, to: peerId,
+          sdp: pc.localDescription
+        });
+      } catch (e) {}
+    })();
+  }
+
+  return pc;
+}
+
+async function handleRtcSignal(obj) {
+  if (!obj || obj.uid === myId) return;
+
+  if (obj.type === "presence") {
+    if (obj.state === "join") {
+      voicePeers[obj.uid] = { from: obj.from };
+      if (voiceActive) {
+        // Отвечаем, что мы тоже в эфире
+        sendEncrypted({ t: "rtc_sig", type: "presence", state: "here", uid: myId, from: nick }).catch(() => {});
+        if (myId < obj.uid) {
+          createPeer(obj.uid, true);
+        }
+        updateVoiceStatus();
+      }
+      return;
+    }
+    if (obj.state === "here") {
+      voicePeers[obj.uid] = { from: obj.from };
+      if (voiceActive && myId < obj.uid) {
+        createPeer(obj.uid, true);
+      }
+      updateVoiceStatus();
+      return;
+    }
+    if (obj.state === "leave") {
+      closePeer(obj.uid);
+      updateVoiceStatus();
+      return;
+    }
+  }
+
+  if (!voiceActive) return;
+
+  if (obj.type === "offer" && obj.to === myId) {
+    const pc = createPeer(obj.uid, false);
+    try {
+      await pc.setRemoteDescription(obj.sdp);
+      const queued = pendingIce[obj.uid] || [];
+      for (const c of queued) { try { await pc.addIceCandidate(c); } catch {} }
+      pendingIce[obj.uid] = [];
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      await sendEncrypted({
+        t: "rtc_sig", type: "answer", uid: myId, to: obj.uid,
+        sdp: pc.localDescription
+      });
+    } catch (e) {}
+    return;
+  }
+
+  if (obj.type === "answer" && obj.to === myId) {
+    const pc = pcs[obj.uid];
+    if (!pc) return;
+    try {
+      await pc.setRemoteDescription(obj.sdp);
+      const queued = pendingIce[obj.uid] || [];
+      for (const c of queued) { try { await pc.addIceCandidate(c); } catch {} }
+      pendingIce[obj.uid] = [];
+    } catch (e) {}
+    return;
+  }
+
+  if (obj.type === "ice" && obj.to === myId) {
+    const pc = pcs[obj.uid];
+    if (!pc) return;
+    if (pc.remoteDescription && pc.remoteDescription.type) {
+      try { await pc.addIceCandidate(obj.candidate); } catch {}
+    } else {
+      if (!pendingIce[obj.uid]) pendingIce[obj.uid] = [];
+      pendingIce[obj.uid].push(obj.candidate);
+    }
   }
 }
 
@@ -998,7 +1554,6 @@ function autoGrow() {
   el.style.height = Math.min(104, el.scrollHeight) + "px";
 }
 
-// ─── Тост/копирование ───
 let toastTimer = null;
 function showToast(text) {
   const el = $("toast");
@@ -1029,7 +1584,6 @@ async function copyText(text) {
   } catch { return false; }
 }
 
-// ─── Просмотр фото ───
 function openViewer(src) {
   $("viewerImg").src = src;
   $("viewer").classList.remove("hidden");
@@ -1055,13 +1609,46 @@ function openGallery() {
     grid.appendChild(img);
   });
 
+  const voices = history.filter(m => m.kind === "voice" && m.data);
+  const voiceSec = $("galleryVoiceSection");
+  const voiceList = $("galleryVoiceList");
+  voiceList.innerHTML = "";
+  if (voices.length) {
+    voiceSec.style.display = "block";
+    voices.slice().reverse().forEach(m => {
+      const item = document.createElement("div");
+      item.className = "gallery-voice-item";
+      const playBtn = document.createElement("button");
+      playBtn.className = "voice-play";
+      playBtn.textContent = "▶";
+      const meta = document.createElement("div");
+      meta.className = "gallery-voice-meta";
+      meta.innerHTML = "<b>" + escapeHtml(m.from || "Голос") + "</b> · " + fmtDur(m.dur || 0) + " · " + fmtTime(m.ts);
+      const prog = document.createElement("div");
+      prog.style.cssText = "height:4px;background:rgba(255,255,255,0.15);border-radius:2px;flex:1;margin-left:8px;overflow:hidden;";
+      const innerProg = document.createElement("div");
+      innerProg.style.cssText = "height:100%;width:0%;background:#7cc4ff;";
+      prog.appendChild(innerProg);
+      playBtn.onclick = () => {
+        if (currentAudioId === m.id && currentAudio && !currentAudio.paused) {
+          stopCurrentAudio();
+        } else {
+          playVoice(m, playBtn, innerProg, meta);
+        }
+      };
+      item.appendChild(playBtn);
+      item.appendChild(meta);
+      voiceList.appendChild(item);
+    });
+  } else {
+    voiceSec.style.display = "none";
+  }
+
   $("profileModal").classList.add("hidden");
   $("galleryModal").classList.remove("hidden");
 }
 $("btnOpenGallery").onclick = openGallery;
-$("btnCloseGallery").onclick = () => {
-  $("galleryModal").classList.add("hidden");
-};
+$("btnCloseGallery").onclick = () => { $("galleryModal").classList.add("hidden"); };
 
 // ─── Поделиться ───
 function getSharePayload() {
@@ -1217,7 +1804,7 @@ async function enterChat() {
     seenIds = new Set();
     history = [];
     avatars = {};
-    $("messages").innerHTML = "";
+    $("msgsInner").innerHTML = "";
     loadHistory();
 
     $("setupScreen").style.display = "none";
@@ -1231,7 +1818,7 @@ async function enterChat() {
       else if (hm.from && hm.av) avatars[hm.from] = hm.av;
       appendMsg(hm, { noScroll: true });
     }
-    if (history.length) scrollBottom(true);
+    if (history.length) setTimeout(() => scrollBottom(true), 50);
 
     connectMqtt();
     initAudio();
@@ -1247,6 +1834,9 @@ async function enterChat() {
 
 function leaveRoom() {
   if (!confirm("Выйти из комнаты? История этой комнаты сохранится на телефоне.")) return;
+  if (recMediaRecorder) stopRecording(true);
+  stopCurrentAudio();
+  leaveVoiceRoom(true);
   disconnectMqtt();
   pendingQueue = [];
   closeShareModal();
@@ -1283,25 +1873,17 @@ $("photoInput").onchange = async e => {
   await sendPhotoFile(f);
 };
 
-// ─── Стартовая инициализация ───
-const savedNick = localStorage.getItem("msgr_nick") || "";
-const savedPhone = localStorage.getItem("msgr_phone") || "";
-const savedRoom = localStorage.getItem("msgr_room") || "";
-if (savedNick) $("nickInput").value = savedNick;
-if (savedPhone) $("phoneInput").value = savedPhone;
-if (savedRoom) $("roomInput").value = savedRoom;
+// Запись голосовых
+$("btnVoice").onclick = startRecording;
+$("btnRecCancel").onclick = () => stopRecording(true);
+$("btnRecSend").onclick = () => stopRecording(false);
 
-applyAvatarToUI();
-parseInviteFromUrl();
-
-document.addEventListener("touchstart", initAudio, { once: true });
-document.addEventListener("mousedown", initAudio, { once: true });
-
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
-  });
-}
-</script>
-</body>
-</html>
+// Живой голосовой эфир
+$("btnVoiceRoom").onclick = () => {
+  if (voiceActive) leaveVoiceRoom(true);
+  else joinVoiceRoom();
+};
+$("btnLeaveVoice").onclick = () => leaveVoiceRoom(true);
+$("btnMute").onclick = () => {
+  if (!localStream) return;
+  voiceMuted =
