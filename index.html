@@ -1,0 +1,1307 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Мессенджер</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a1425">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Мессенджер">
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    height: 100dvh; width: 100%;
+    background: #0a1425; color: #e8f1ff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    overflow: hidden; overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #app {
+    display: flex; flex-direction: column;
+    height: 100dvh; width: 100%;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    background: #0a1425;
+  }
+
+  #setupScreen { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .setup-box {
+    width: 100%; max-width: 400px;
+    background: #10233d; border: 1px solid #1e3a5c;
+    border-radius: 20px; padding: 22px 20px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.55);
+  }
+  .setup-avatar-wrap { display: flex; flex-direction: column; align-items: center; margin-bottom: 10px; }
+  .setup-avatar {
+    width: 78px; height: 78px; border-radius: 50%;
+    background: #081729; border: 2px solid #2a5587;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; cursor: pointer; position: relative;
+  }
+  .setup-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .setup-avatar span { font-size: 34px; color: #9bd3ff; }
+  .setup-avatar-hint { font-size: 11px; color: #6f8ead; margin-top: 6px; }
+  .setup-box h1 { margin: 0 0 6px; text-align: center; font-size: 22px; color: #7cc4ff; }
+  .setup-sub { text-align: center; color: #8aa8c5; font-size: 13px; line-height: 1.45; margin-bottom: 14px; }
+  label { display: block; font-size: 12px; color: #8aa8c5; margin: 12px 0 5px; }
+  input[type=text], textarea, select {
+    width: 100%; padding: 13px 14px;
+    background: #081729; color: #fff;
+    border: 1px solid #254b75; border-radius: 12px;
+    font-size: 16px; outline: none; font-family: inherit;
+  }
+  input:focus, textarea:focus, select:focus { border-color: #4af; }
+  .btn-primary {
+    display: block; width: 100%; margin-top: 18px;
+    padding: 15px; font-size: 16px; font-weight: 700;
+    border: none; border-radius: 14px; cursor: pointer;
+    background: linear-gradient(180deg, #4af, #2376c9);
+    color: #fff; letter-spacing: 0.3px;
+  }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-primary:disabled { opacity: 0.55; }
+  .setup-note { margin-top: 14px; font-size: 12px; color: #6f8ead; text-align: center; line-height: 1.45; }
+  .invite-hint {
+    margin-top: 10px; padding: 10px 12px;
+    background: #0d3a25; border: 1px solid #2ecc71;
+    border-radius: 10px; font-size: 12px; color: #9adbb8;
+    text-align: left; display: none; line-height: 1.45;
+  }
+  .invite-hint b { color: #d6ffe8; }
+  .invite-reset { display: inline-block; margin-top: 6px; color: #ffb0b8; text-decoration: underline; cursor: pointer; font-size: 12px; }
+
+  #chatScreen { flex: 1; display: none; flex-direction: column; min-height: 0; }
+  #topBar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 10px;
+    background: #10233d; border-bottom: 1px solid #1c3a5c;
+    flex-shrink: 0;
+  }
+  .icon-btn {
+    width: 40px; height: 40px; flex-shrink: 0;
+    border: 1px solid #284d78; border-radius: 12px;
+    background: #17365c; color: #cfe4ff;
+    font-size: 18px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0; margin: 0;
+  }
+  .icon-btn:active { transform: scale(0.94); }
+  .avatar-btn {
+    width: 38px; height: 38px; flex-shrink: 0;
+    border-radius: 50%; border: 1px solid #284d78;
+    background: #17365c; color: #cfe4ff;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; cursor: pointer; padding: 0;
+    font-size: 16px; font-weight: 700;
+  }
+  .avatar-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .room-info { flex: 1; min-width: 0; }
+  .room-title { font-size: 15px; font-weight: 700; color: #d8ecff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .room-status { font-size: 12px; color: #7a97b3; margin-top: 2px; display: flex; align-items: center; gap: 6px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #f1c40f; flex-shrink: 0; }
+  .dot.online { background: #2ecc71; box-shadow: 0 0 6px #2ecc71; }
+  .dot.offline { background: #e74c3c; }
+
+  #messages {
+    flex: 1; min-height: 0; overflow-y: auto;
+    padding: 12px 10px 8px;
+    display: flex; flex-direction: column;
+    background: radial-gradient(circle at 50% 0%, rgba(60,140,220,0.10), transparent 60%), #081425;
+    scroll-behavior: smooth;
+  }
+  .msg-row { display: flex; align-items: flex-end; gap: 6px; margin: 4px 0; }
+  .msg-row.mine { justify-content: flex-end; }
+  .msg-avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    flex-shrink: 0; object-fit: cover;
+    display: flex; align-items: center; justify-content: center;
+    background: #17365c; color: #9bd3ff;
+    font-size: 13px; font-weight: 700;
+    border: 1px solid #284d78; overflow: hidden;
+    user-select: none;
+  }
+  .msg-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .msg {
+    max-width: 78%; padding: 8px 12px 6px;
+    border-radius: 15px;
+    font-size: 15px; line-height: 1.38;
+    word-break: break-word; position: relative;
+    animation: pop 0.12s ease-out;
+  }
+  @keyframes pop { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  .msg.mine { background: linear-gradient(180deg, #2a7fd8, #1d5ca3); color: #fff; border-bottom-right-radius: 5px; }
+  .msg.other { background: #17365c; color: #eaf3ff; border-bottom-left-radius: 5px; border: 1px solid #214a77; }
+  .msg .meta { font-size: 11px; font-weight: 700; margin-bottom: 3px; color: #9bd3ff; }
+  .msg.mine .meta { color: #d6ecff; }
+  .msg .text { white-space: pre-wrap; }
+  .msg .time { font-size: 10px; opacity: 0.65; text-align: right; margin-top: 3px; }
+
+  .msg.has-img { padding: 4px 4px 4px; }
+  .msg-img { display: block; max-width: 230px; max-height: 300px; border-radius: 11px; cursor: pointer; }
+  .msg.has-img .time { padding: 0 4px; }
+
+  .sys-msg { align-self: center; text-align: center; font-size: 12px; color: #7a97b3; background: rgba(0,0,0,0.25); padding: 4px 11px; border-radius: 12px; margin: 6px 0; max-width: 90%; }
+
+  #inputBar { display: flex; align-items: flex-end; gap: 6px; padding: 8px 8px 10px; background: #10233d; border-top: 1px solid #1c3a5c; flex-shrink: 0; }
+  #btnPhoto {
+    width: 44px; height: 44px; flex-shrink: 0;
+    border-radius: 50%; border: 1px solid #284d78;
+    background: #17365c; color: #cfe4ff;
+    font-size: 19px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0; margin: 0;
+  }
+  #btnPhoto:active { transform: scale(0.92); }
+  #msgInput {
+    flex: 1; min-height: 44px; max-height: 104px;
+    padding: 11px 13px; resize: none;
+    background: #081729; color: #fff;
+    border: 1px solid #254b75; border-radius: 22px;
+    font-size: 15px; line-height: 1.35; outline: none; font-family: inherit;
+  }
+  #msgInput:focus { border-color: #4af; }
+  #btnSend {
+    width: 46px; height: 46px; flex-shrink: 0;
+    border: none; border-radius: 50%;
+    background: linear-gradient(180deg, #4af, #2376c9);
+    color: #fff; font-size: 20px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; padding: 0; margin: 0;
+  }
+  #btnSend:active { transform: scale(0.92); }
+  .hidden { display: none !important; }
+
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 9998;
+    background: rgba(4, 10, 20, 0.72);
+    display: flex; align-items: flex-end; justify-content: center;
+    padding: 16px; backdrop-filter: blur(3px);
+    overflow-y: auto;
+  }
+  .modal-box {
+    width: 100%; max-width: 420px;
+    background: #10233d; border: 1px solid #1e3a5c;
+    border-radius: 20px; padding: 20px 18px 16px;
+    box-shadow: 0 12px 50px rgba(0,0,0,0.7);
+    animation: slideUp 0.18s ease-out;
+    margin: auto 0;
+  }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+  .modal-title { font-size: 19px; font-weight: 700; color: #7cc4ff; text-align: center; margin-bottom: 12px; }
+  .share-code-label { font-size: 12px; color: #8aa8c5; text-align: center; margin-bottom: 4px; }
+  .share-code {
+    font-size: 22px; font-weight: 800; color: #fff;
+    text-align: center; padding: 12px;
+    background: #081729; border: 1px solid #254b75;
+    border-radius: 12px; user-select: all; word-break: break-all;
+  }
+  .share-hint { font-size: 12px; color: #7a97b3; text-align: center; margin-top: 10px; line-height: 1.45; }
+  .btn-secondary {
+    display: block; width: 100%; margin-top: 9px;
+    padding: 13px; font-size: 14px; font-weight: 600;
+    border: 1px solid #2a5587; border-radius: 12px;
+    background: #17365c; color: #d8ecff; cursor: pointer;
+  }
+  .btn-secondary:active { transform: scale(0.98); }
+  .btn-cancel { display: block; width: 100%; margin-top: 9px; padding: 12px; font-size: 14px; font-weight: 600; border: none; border-radius: 12px; background: transparent; color: #8aa8c5; cursor: pointer; }
+  .btn-cancel:active { opacity: 0.7; }
+  .section-title { font-size: 13px; font-weight: 700; color: #9bd3ff; margin: 18px 0 8px; padding-top: 14px; border-top: 1px solid #1c3a5c; }
+  .invite-result { margin-top: 10px; }
+  .invite-link-box {
+    font-size: 11px; color: #9fc5e8;
+    background: #081729; border: 1px solid #254b75;
+    border-radius: 10px; padding: 10px;
+    word-break: break-all; max-height: 90px; overflow-y: auto; user-select: all;
+  }
+  .warn-note { margin-top: 8px; font-size: 11px; color: #b8a04a; line-height: 1.4; text-align: center; }
+
+  /* Профиль */
+  .profile-avatar-wrap { display: flex; flex-direction: column; align-items: center; margin-bottom: 6px; }
+  .profile-avatar {
+    width: 96px; height: 96px; border-radius: 50%;
+    background: #081729; border: 2px solid #2a5587;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; cursor: pointer;
+  }
+  .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .profile-avatar span { font-size: 40px; color: #9bd3ff; }
+
+  /* Галерея */
+  .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 8px; }
+  .gallery-grid img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 8px; cursor: pointer; display: block; }
+
+  /* Просмотр фото */
+  .viewer {
+    position: fixed; inset: 0; z-index: 10001;
+    background: rgba(0,0,0,0.95);
+    display: flex; align-items: center; justify-content: center;
+    padding: 10px;
+  }
+  .viewer img { max-width: 96vw; max-height: 92vh; border-radius: 8px; }
+
+  #toast {
+    position: fixed; left: 50%; bottom: 90px;
+    transform: translateX(-50%) translateY(10px);
+    background: rgba(0,0,0,0.86); color: #fff;
+    padding: 10px 18px; border-radius: 22px;
+    font-size: 14px; z-index: 10002;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    white-space: nowrap; max-width: 90vw;
+    overflow: hidden; text-overflow: ellipsis;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- Вход -->
+  <div id="setupScreen">
+    <div class="setup-box">
+      <div class="setup-avatar-wrap">
+        <div class="setup-avatar" id="setupAvatar">
+          <img id="setupAvatarImg" style="display:none">
+          <span id="setupAvatarText">👤</span>
+        </div>
+        <div class="setup-avatar-hint">Нажмите, чтобы выбрать фото профиля</div>
+      </div>
+      <h1>Мессенджер</h1>
+      <div class="setup-sub">Введи имя и код комнаты. Все, кто укажет тот же код, попадут в общий чат.</div>
+
+      <label>Ваше имя</label>
+      <input id="nickInput" type="text" maxlength="24" placeholder="Например, Саша" autocomplete="off">
+
+      <label>Ваш номер телефона</label>
+      <input id="phoneInput" type="text" inputmode="tel" maxlength="22" placeholder="+7 900 000-00-00" autocomplete="off">
+
+      <label>Код комнаты</label>
+      <input id="roomInput" type="text" maxlength="32" placeholder="Например, family или 1234" autocomplete="off">
+      <div id="inviteHint" class="invite-hint"></div>
+
+      <button id="btnEnter" class="btn-primary">Войти в чат</button>
+      <div class="setup-note">
+        Сообщения шифруются на устройстве ключом комнаты и передаются через защищённый WebSocket.<br>
+        Для общения приложение должно быть открыто.
+      </div>
+    </div>
+  </div>
+
+  <!-- Чат -->
+  <div id="chatScreen">
+    <div id="topBar">
+      <button id="btnLeave" class="icon-btn" title="Выйти">←</button>
+      <button id="btnProfile" class="avatar-btn" title="Профиль">
+        <img id="topAvatarImg" style="display:none">
+        <span id="topAvatarText">👤</span>
+      </button>
+      <div class="room-info">
+        <div class="room-title" id="roomTitle">Комната</div>
+        <div class="room-status">
+          <span class="dot" id="connDot"></span>
+          <span id="connText">Подключение...</span>
+        </div>
+      </div>
+      <button id="btnShare" class="icon-btn" title="Поделиться комнатой">📤</button>
+    </div>
+
+    <div id="messages"></div>
+
+    <div id="inputBar">
+      <button id="btnPhoto" title="Отправить фото">📷</button>
+      <textarea id="msgInput" rows="1" placeholder="Сообщение..." autocomplete="off"></textarea>
+      <button id="btnSend" title="Отправить">➤</button>
+    </div>
+  </div>
+</div>
+
+<!-- Профиль -->
+<div id="profileModal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-title">Профиль</div>
+    <div class="profile-avatar-wrap">
+      <div class="profile-avatar" id="profileAvatar">
+        <img id="profileAvatarImg" style="display:none">
+        <span id="profileAvatarText">👤</span>
+      </div>
+      <button id="btnChangeAvatar" class="btn-secondary" style="margin-top:10px;">📷 Изменить фото</button>
+    </div>
+    <label>Имя</label>
+    <input id="profileNick" type="text" maxlength="24">
+    <label>Телефон</label>
+    <input id="profilePhone" type="text" inputmode="tel" maxlength="22">
+    <button id="btnOpenGallery" class="btn-secondary" style="margin-top:14px;">🖼 Галерея комнаты</button>
+    <button id="btnSaveProfile" class="btn-primary">Сохранить</button>
+    <button id="btnCloseProfile" class="btn-cancel">Закрыть</button>
+  </div>
+</div>
+
+<!-- Галерея -->
+<div id="galleryModal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-title">Галерея комнаты</div>
+    <div id="galleryGrid" class="gallery-grid"></div>
+    <div id="galleryEmpty" class="share-hint">Пока нет фотографий в этой комнате.</div>
+    <button id="btnCloseGallery" class="btn-cancel">Закрыть</button>
+  </div>
+</div>
+
+<!-- Просмотр фото -->
+<div id="viewer" class="viewer hidden"><img id="viewerImg"></div>
+
+<!-- Поделиться -->
+<div id="shareModal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-title">Поделиться комнатой</div>
+    <div class="share-code-label">Код комнаты:</div>
+    <div id="shareRoomCode" class="share-code"></div>
+    <div id="shareHint" class="share-hint"></div>
+
+    <button id="btnShareNative" class="btn-primary" style="margin-top:14px;">📤 Поделиться…</button>
+    <button id="btnCopyInvite" class="btn-secondary">📋 Скопировать приглашение</button>
+    <button id="btnCopyCode" class="btn-secondary">🔑 Скопировать только код</button>
+
+    <div class="section-title">🔐 Защищённая ссылка на номер</div>
+    <label>Номер получателя</label>
+    <input id="invitePhone" type="text" inputmode="tel" maxlength="22" placeholder="+7 900 000-00-00" autocomplete="off">
+    <label>Срок действия</label>
+    <select id="inviteTTL">
+      <option value="60">1 час</option>
+      <option value="1440" selected>24 часа</option>
+      <option value="10080">7 дней</option>
+    </select>
+    <button id="btnMakeInvite" class="btn-secondary">🔗 Создать защищённую ссылку</button>
+
+    <div id="inviteResult" class="invite-result" style="display:none;">
+      <div class="invite-link-box" id="inviteLinkBox"></div>
+      <button id="btnCopyInviteLink" class="btn-secondary">📋 Скопировать ссылку</button>
+      <button id="btnShareInviteLink" class="btn-primary">📤 Поделиться ссылкой</button>
+      <div class="warn-note">Проверка номера выполняется на устройстве получателя. Для строгой защиты нужна SMS-верификация через сервер.</div>
+    </div>
+
+    <button id="btnCloseShare" class="btn-cancel">Закрыть</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<input type="file" id="avatarInput" accept="image/*" style="display:none">
+<input type="file" id="photoInput" accept="image/*" style="display:none">
+
+<script>
+const $ = id => document.getElementById(id);
+
+const PUBLIC_URL = "https://rimermike06.github.io/messenger/";
+
+let nick = "";
+let room = "";
+let topic = "";
+let cryptoKey = null;
+let hmacKey = null;
+let client = null;
+let connected = false;
+let connecting = false;
+let seenIds = new Set();
+let history = [];
+let pendingQueue = [];
+let brokerIdx = 0;
+let brokerTimer = null;
+let audioCtx = null;
+let inviteData = null;
+let lastInviteLink = "";
+
+let myId = localStorage.getItem("msgr_uid");
+if (!myId) {
+  myId = "u_" + Math.random().toString(36).slice(2, 12);
+  localStorage.setItem("msgr_uid", myId);
+}
+let myAvatar = localStorage.getItem("msgr_avatar") || "";
+let myAvatarSmall = localStorage.getItem("msgr_avatar_small") || "";
+let avatars = {}; // key (uid or nick) -> small dataURL
+
+const BROKERS = [
+  "wss://broker.emqx.io:8084/mqtt",
+  "wss://broker.hivemq.com:8884/mqtt"
+];
+
+// ─── Загрузка MQTT.js ───
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = src;
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error("Не удалось загрузить: " + src));
+    document.head.appendChild(s);
+  });
+}
+async function ensureMqtt() {
+  if (window.mqtt) return;
+  const urls = [
+    "https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.10.1/mqtt.min.js",
+    "https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js",
+    "https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"
+  ];
+  for (const u of urls) {
+    try { await loadScript(u); if (window.mqtt) return; } catch (e) {}
+  }
+  throw new Error("Не удалось загрузить MQTT. Проверьте интернет.");
+}
+
+// ─── Base64 ───
+function bytesToB64(bytes) {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+function b64ToBytes(b64) {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+function bytesToB64Url(bytes) {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function b64UrlToBytes(str) {
+  str = str.replace(/-/g, "+").replace(/_/g, "/");
+  while (str.length % 4) str += "=";
+  const bin = atob(str);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+function b64urlEncode(str) { return bytesToB64Url(new TextEncoder().encode(str)); }
+function b64urlDecode(str) { return new TextDecoder().decode(b64UrlToBytes(str)); }
+function hex(buf) { return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join(""); }
+function simpleHash(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0).toString(16).padStart(8, "0");
+}
+
+function normalizePhone(s) {
+  if (!s) return "";
+  let d = s.replace(/\D/g, "");
+  if (d.length === 11 && d[0] === "8") d = "7" + d.slice(1);
+  if (d.length === 10) d = "7" + d;
+  return d;
+}
+function phonesMatch(a, b) {
+  const na = normalizePhone(a), nb = normalizePhone(b);
+  if (!na || !nb) return false;
+  return na.slice(-10) === nb.slice(-10);
+}
+
+async function setupCrypto(roomName) {
+  const norm = roomName.trim().toLowerCase();
+  if (window.crypto && crypto.subtle) {
+    const enc = new TextEncoder();
+    const keyHash = await crypto.subtle.digest("SHA-256", enc.encode("msgr_v1:" + norm));
+    cryptoKey = await crypto.subtle.importKey("raw", keyHash, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
+    const topicHash = await crypto.subtle.digest("SHA-256", enc.encode("topic_v1:" + norm));
+    topic = "msgr/" + hex(topicHash).slice(0, 40);
+    const hmacRaw = await crypto.subtle.digest("SHA-256", enc.encode("hmac_v1:" + norm));
+    hmacKey = await crypto.subtle.importKey("raw", hmacRaw, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  } else {
+    cryptoKey = null; hmacKey = null;
+    topic = "msgr/" + simpleHash("topic_v1:" + norm);
+  }
+}
+
+async function encryptObj(obj) {
+  const json = JSON.stringify(obj);
+  if (cryptoKey) {
+    const enc = new TextEncoder();
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, cryptoKey, enc.encode(json));
+    return "e1:" + bytesToB64(iv) + "." + bytesToB64(new Uint8Array(cipher));
+  }
+  return "p1:" + btoa(unescape(encodeURIComponent(json)));
+}
+async function decryptObj(str) {
+  try {
+    if (str.startsWith("e1:")) {
+      if (!cryptoKey) return null;
+      const parts = str.slice(3).split(".");
+      if (parts.length !== 2) return null;
+      const iv = b64ToBytes(parts[0]);
+      const cipher = b64ToBytes(parts[1]);
+      const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, cryptoKey, cipher);
+      return JSON.parse(new TextDecoder().decode(plain));
+    }
+    if (str.startsWith("p1:")) {
+      return JSON.parse(decodeURIComponent(escape(atob(str.slice(3)))));
+    }
+    return JSON.parse(str);
+  } catch (e) { return null; }
+}
+
+async function signInvite(payloadStr) {
+  if (hmacKey) {
+    const sig = await crypto.subtle.sign("HMAC", hmacKey, new TextEncoder().encode(payloadStr));
+    return bytesToB64Url(new Uint8Array(sig));
+  }
+  return simpleHash(payloadStr + "|" + room + "|hmac").slice(0, 16);
+}
+async function verifyInvite(payloadStr, sig) {
+  return (await signInvite(payloadStr)) === sig;
+}
+
+function getBaseUrl() {
+  const isLocal = location.protocol === "file:" ||
+                  location.protocol === "capacitor:" ||
+                  location.hostname === "localhost" ||
+                  location.hostname === "127.0.0.1";
+  if (!isLocal && (location.protocol === "http:" || location.protocol === "https:")) {
+    return location.origin + location.pathname;
+  }
+  return (PUBLIC_URL || "").replace(/\/?$/, "/");
+}
+
+async function buildInviteLink(phone, ttlMinutes) {
+  const payload = {
+    r: room,
+    p: normalizePhone(phone),
+    e: Date.now() + ttlMinutes * 60 * 1000,
+    n: Math.random().toString(36).slice(2, 10)
+  };
+  const payloadStr = JSON.stringify(payload);
+  const payloadB64 = b64urlEncode(payloadStr);
+  const sig = await signInvite(payloadStr);
+  const base = getBaseUrl();
+  return base + (base.includes("?") ? "&" : "?") + "invite=" + payloadB64 + "&sig=" + sig;
+}
+
+function clearInvite() {
+  inviteData = null;
+  $("inviteHint").style.display = "none";
+  try { if (location.search) history.replaceState(null, "", location.pathname); } catch {}
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function showInviteHint(payload) {
+  const el = $("inviteHint");
+  const num = payload.p ? normalizePhone(payload.p) : "";
+  const exp = payload.e ? new Date(payload.e).toLocaleString() : "";
+  el.innerHTML =
+    "Вас пригласили в комнату <b>" + escapeHtml(payload.r) + "</b>" +
+    (num ? "<br>Номер получателя: <b>+" + escapeHtml(num) + "</b>" : "") +
+    (exp ? "<br>Действует до: " + escapeHtml(exp) : "") +
+    '<br><span class="invite-reset" id="resetInvite">Сбросить приглашение</span>';
+  el.style.display = "block";
+  const reset = document.getElementById("resetInvite");
+  if (reset) reset.onclick = () => { clearInvite(); $("roomInput").value = ""; };
+}
+
+async function parseInviteFromUrl() {
+  try {
+    const params = new URLSearchParams(location.search);
+    const inv = params.get("invite");
+    const sig = params.get("sig");
+    if (!inv || !sig) return;
+    const payloadStr = b64urlDecode(inv);
+    const ok = await verifyInvite(payloadStr, sig);
+    if (!ok) {
+      $("inviteHint").style.display = "block";
+      $("inviteHint").innerHTML = '<span style="color:#ff9aa5">Подпись приглашения не совпадает. Ссылка повреждена или подделана.</span>';
+      return;
+    }
+    const payload = JSON.parse(payloadStr);
+    if (!payload || !payload.r) return;
+    if (payload.e && Date.now() > payload.e) {
+      $("inviteHint").style.display = "block";
+      $("inviteHint").innerHTML = '<span style="color:#ff9aa5">Срок действия приглашения истёк.</span>';
+      return;
+    }
+    inviteData = payload;
+    $("roomInput").value = payload.r;
+    showInviteHint(payload);
+  } catch (e) {}
+}
+
+// ─── Сжатие изображений ───
+function compressImageFile(file, maxDim, startQuality, maxDataUrlLen) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      let { width, height } = img;
+      const scale = Math.min(1, maxDim / Math.max(width, height));
+      let w = Math.max(1, Math.round(width * scale));
+      let h = Math.max(1, Math.round(height * scale));
+      let quality = startQuality;
+      let attempts = 0;
+
+      const render = () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL("image/jpeg", quality);
+        if (maxDataUrlLen && dataUrl.length > maxDataUrlLen && attempts < 7) {
+          attempts++;
+          if (quality > 0.35) quality -= 0.12;
+          else { w = Math.max(1, Math.round(w * 0.8)); h = Math.max(1, Math.round(h * 0.8)); quality = 0.55; }
+          render();
+        } else {
+          resolve(dataUrl);
+        }
+      };
+      render();
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Не удалось прочитать изображение")); };
+    img.src = url;
+  });
+}
+
+async function processAvatarFile(file) {
+  try {
+    const big = await compressImageFile(file, 256, 0.85, 40000);
+    const small = await compressImageFile(file, 64, 0.8, 6000);
+    myAvatar = big;
+    myAvatarSmall = small;
+    localStorage.setItem("msgr_avatar", big);
+    localStorage.setItem("msgr_avatar_small", small);
+    applyAvatarToUI();
+    if (room && client && connected) broadcastAvatar();
+    showToast("Фото профиля обновлено");
+  } catch (e) {
+    showToast("Не удалось обработать фото");
+  }
+}
+
+function applyAvatarToUI() {
+  const setEl = (imgId, txtId, src) => {
+    const img = $(imgId), txt = $(txtId);
+    if (src) { img.src = src; img.style.display = "block"; txt.style.display = "none"; }
+    else { img.style.display = "none"; txt.style.display = "block"; }
+  };
+  setEl("setupAvatarImg", "setupAvatarText", myAvatar);
+  setEl("topAvatarImg", "topAvatarText", myAvatarSmall || myAvatar);
+  setEl("profileAvatarImg", "profileAvatarText", myAvatar);
+}
+
+function getAvatarElement(key, av) {
+  const src = av || avatars[key] || "";
+  const el = document.createElement("div");
+  el.className = "msg-avatar";
+  if (src) {
+    const img = document.createElement("img");
+    img.src = src;
+    img.alt = "";
+    el.appendChild(img);
+  } else {
+    const letter = (key || "?").replace(/^u_/, "").slice(0, 1).toUpperCase() || "?";
+    el.textContent = letter;
+  }
+  return el;
+}
+
+function updateAvatarsInDom(key) {
+  if (!key) return;
+  document.querySelectorAll('.msg-row[data-from-key="' + CSS.escape(key) + '"]').forEach(row => {
+    const old = row.querySelector(".msg-avatar");
+    if (old) old.replaceWith(getAvatarElement(key));
+  });
+}
+
+// ─── История ───
+function histKey() { return "msgr_hist_v2_" + topic; }
+function loadHistory() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(histKey()) || "[]");
+    history = Array.isArray(arr) ? arr.slice(-150) : [];
+  } catch { history = []; }
+}
+function saveHistory() {
+  const tryWrite = arr => {
+    try { localStorage.setItem(histKey(), JSON.stringify(arr)); return true; }
+    catch { return false; }
+  };
+  let arr = history.slice(-150);
+  if (tryWrite(arr)) { history = arr; return; }
+  while (arr.length > 0) {
+    const idx = arr.findIndex(x => x.kind === "img");
+    if (idx === -1) break;
+    arr.splice(idx, 1);
+    if (tryWrite(arr)) { history = arr; return; }
+  }
+  arr = arr.slice(-50);
+  tryWrite(arr);
+  history = arr;
+}
+function historyMsgFrom(m) {
+  return {
+    id: m.id, from: m.from, uid: m.uid || "",
+    text: m.text || "", ts: m.ts,
+    kind: m.kind || "text",
+    data: m.kind === "img" ? (m.data || "") : "",
+    av: m.av || ""
+  };
+}
+
+// ─── Рендер сообщений ───
+function fmtTime(ts) { return new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); }
+function scrollBottom(instant) {
+  const box = $("messages");
+  box.scrollTo({ top: box.scrollHeight, behavior: instant ? "auto" : "smooth" });
+}
+
+function isMine(m) {
+  if (m.uid && myId) return m.uid === myId;
+  return m.from === nick;
+}
+
+function appendMsg(m, opts = {}) {
+  const mine = isMine(m);
+  const row = document.createElement("div");
+  row.className = "msg-row " + (mine ? "mine" : "other");
+  row.dataset.id = m.id;
+  const fromKey = m.uid || m.from || "";
+  row.dataset.fromKey = fromKey;
+
+  if (!mine) {
+    row.appendChild(getAvatarElement(fromKey, m.av));
+  }
+
+  const bubble = document.createElement("div");
+  bubble.className = "msg " + (mine ? "mine" : "other");
+
+  if (!mine) {
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    meta.textContent = m.from || "";
+    bubble.appendChild(meta);
+  }
+
+  if (m.kind === "img" && m.data) {
+    bubble.classList.add("has-img");
+    const img = document.createElement("img");
+    img.className = "msg-img";
+    img.src = m.data;
+    img.alt = "Фото";
+    img.onclick = () => openViewer(m.data);
+    bubble.appendChild(img);
+  } else {
+    const textEl = document.createElement("div");
+    textEl.className = "text";
+    textEl.textContent = m.text || "";
+    bubble.appendChild(textEl);
+  }
+
+  const timeEl = document.createElement("div");
+  timeEl.className = "time";
+  timeEl.textContent = fmtTime(m.ts);
+  bubble.appendChild(timeEl);
+
+  row.appendChild(bubble);
+  $("messages").appendChild(row);
+  if (!opts.noScroll) scrollBottom();
+}
+
+function addMessage(m, { save = true, sound = false } = {}) {
+  if (!m || !m.id) return;
+  if (seenIds.has(m.id)) return;
+
+  if (m.uid && m.av) avatars[m.uid] = m.av;
+  else if (m.from && m.av) avatars[m.from] = m.av;
+
+  seenIds.add(m.id);
+  appendMsg(m);
+  history.push(historyMsgFrom(m));
+  if (save) saveHistory();
+  if (sound && !isMine(m)) notifyIncoming();
+}
+
+// ─── Звук/вибрация ───
+function initAudio() {
+  if (audioCtx) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  } catch {}
+}
+function notifyIncoming() {
+  try { if (navigator.vibrate) navigator.vibrate(45); } catch {}
+  try {
+    if (!audioCtx) return;
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const t = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(880, t);
+    osc.frequency.exponentialRampToValueAtTime(660, t + 0.08);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.12, t + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + 0.17);
+  } catch {}
+}
+
+function setStatus(text, cls) {
+  $("connText").textContent = text;
+  $("connDot").className = "dot" + (cls ? " " + cls : "");
+}
+
+// ─── MQTT ───
+function disconnectMqtt() {
+  if (brokerTimer) { clearTimeout(brokerTimer); brokerTimer = null; }
+  connected = false; connecting = false;
+  if (client) { try { client.end(true); } catch {} client = null; }
+}
+
+function connectMqtt() {
+  disconnectMqtt();
+  if (!topic) return;
+  connecting = true;
+  const url = BROKERS[brokerIdx % BROKERS.length];
+  setStatus("Подключение...", "");
+
+  try {
+    client = window.mqtt.connect(url, {
+      clientId: "msgr_" + Math.random().toString(16).slice(2, 12),
+      clean: true, keepalive: 30,
+      reconnectPeriod: 4000, connectTimeout: 7000
+    });
+  } catch (e) {
+    setStatus("Ошибка подключения", "offline");
+    connecting = false;
+    return;
+  }
+
+  brokerTimer = setTimeout(() => {
+    if (!connected && connecting) { brokerIdx++; connectMqtt(); }
+  }, 6000);
+
+  client.on("connect", () => {
+    if (brokerTimer) { clearTimeout(brokerTimer); brokerTimer = null; }
+    connected = true; connecting = false;
+    setStatus("В сети", "online");
+    client.subscribe(topic, { qos: 0 }, err => {
+      if (err) setStatus("Ошибка подписки", "offline");
+    });
+    while (pendingQueue.length) publishRaw(pendingQueue.shift());
+    if (myAvatarSmall) broadcastAvatar();
+  });
+
+  client.on("reconnect", () => { if (!connected) setStatus("Переподключение...", ""); });
+  client.on("offline", () => { connected = false; setStatus("Нет сети", "offline"); });
+  client.on("error", () => { if (!connected) setStatus("Нет связи...", "offline"); });
+  client.on("close", () => { if (!connected) setStatus("Соединение закрыто", "offline"); });
+
+  client.on("message", async (t, payload) => {
+    if (t !== topic) return;
+    const obj = await decryptObj(payload.toString());
+    if (!obj) return;
+
+    if (obj.t === "avatar") {
+      const key = obj.uid || obj.from;
+      if (key) {
+        avatars[key] = obj.av || "";
+        if (obj.av) avatars[obj.from] = obj.av;
+        updateAvatarsInDom(key);
+      }
+      return;
+    }
+
+    if (obj.t === "msg") {
+      addMessage(obj, { save: true, sound: true });
+    }
+  });
+}
+
+function publishRaw(encryptedStr) {
+  if (!client || !connected) { pendingQueue.push(encryptedStr); return false; }
+  client.publish(topic, encryptedStr, { qos: 0, retain: false });
+  return true;
+}
+
+async function broadcastAvatar() {
+  if (!client || !connected) return;
+  const pkt = { t: "avatar", uid: myId, from: nick, av: myAvatarSmall || "", ts: Date.now() };
+  const enc = await encryptObj(pkt);
+  publishRaw(enc);
+}
+
+// ─── Отправка текста ───
+async function sendMessage() {
+  const input = $("msgInput");
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = "";
+  autoGrow();
+
+  const m = {
+    t: "msg", kind: "text",
+    id: Date.now() + "_" + Math.random().toString(36).slice(2, 8),
+    uid: myId, from: nick,
+    av: myAvatarSmall || "",
+    text: text.slice(0, 2000),
+    ts: Date.now()
+  };
+
+  seenIds.add(m.id);
+  appendMsg(m);
+  history.push(historyMsgFrom(m));
+  saveHistory();
+
+  const enc = await encryptObj(m);
+  if (!publishRaw(enc)) setStatus("Нет сети — отправим при подключении", "");
+
+  input.focus();
+  scrollBottom();
+}
+
+// ─── Отправка фото ───
+async function sendPhotoFile(file) {
+  try {
+    showToast("Сжимаю фото...");
+    const dataUrl = await compressImageFile(file, 768, 0.7, 120000);
+    const m = {
+      t: "msg", kind: "img",
+      id: Date.now() + "_" + Math.random().toString(36).slice(2, 8),
+      uid: myId, from: nick,
+      av: myAvatarSmall || "",
+      data: dataUrl,
+      text: "",
+      ts: Date.now()
+    };
+
+    seenIds.add(m.id);
+    appendMsg(m);
+    history.push(historyMsgFrom(m));
+    saveHistory();
+
+    const enc = await encryptObj(m);
+    if (!publishRaw(enc)) setStatus("Нет сети — отправим при подключении", "");
+    scrollBottom();
+  } catch (e) {
+    showToast("Не удалось отправить фото");
+  }
+}
+
+function autoGrow() {
+  const el = $("msgInput");
+  el.style.height = "auto";
+  el.style.height = Math.min(104, el.scrollHeight) + "px";
+}
+
+// ─── Тост/копирование ───
+let toastTimer = null;
+function showToast(text) {
+  const el = $("toast");
+  el.textContent = text;
+  el.classList.add("show");
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {}
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    const ok = document.execCommand("copy");
+    ta.remove();
+    return ok;
+  } catch { return false; }
+}
+
+// ─── Просмотр фото ───
+function openViewer(src) {
+  $("viewerImg").src = src;
+  $("viewer").classList.remove("hidden");
+}
+$("viewer").onclick = () => {
+  $("viewer").classList.add("hidden");
+  $("viewerImg").src = "";
+};
+
+// ─── Галерея ───
+function openGallery() {
+  const grid = $("galleryGrid");
+  grid.innerHTML = "";
+  const imgs = history.filter(m => m.kind === "img" && m.data);
+  $("galleryEmpty").style.display = imgs.length ? "none" : "block";
+  grid.style.display = imgs.length ? "grid" : "none";
+
+  imgs.slice().reverse().forEach(m => {
+    const img = document.createElement("img");
+    img.src = m.data;
+    img.alt = "Фото";
+    img.onclick = () => openViewer(m.data);
+    grid.appendChild(img);
+  });
+
+  $("profileModal").classList.add("hidden");
+  $("galleryModal").classList.remove("hidden");
+}
+$("btnOpenGallery").onclick = openGallery;
+$("btnCloseGallery").onclick = () => {
+  $("galleryModal").classList.add("hidden");
+};
+
+// ─── Поделиться ───
+function getSharePayload() {
+  const base = getBaseUrl();
+  const link = base + (base.includes("?") ? "&" : "?") + "room=" + encodeURIComponent(room);
+  const invite = `Присоединяйся в мессенджер! Комната: ${room}\n${link}`;
+  return { link, invite };
+}
+
+function openShareModal() {
+  if (!room) return;
+  const payload = getSharePayload();
+  $("shareRoomCode").textContent = room;
+  $("shareHint").innerHTML = "Отправьте другу код или ссылку. Для привязки к номеру используйте блок ниже.";
+  $("btnShareNative").style.display = (typeof navigator.share === "function") ? "block" : "none";
+  $("invitePhone").value = "";
+  $("inviteResult").style.display = "none";
+  $("inviteLinkBox").textContent = "";
+  lastInviteLink = "";
+  $("shareModal").classList.remove("hidden");
+}
+function closeShareModal() { $("shareModal").classList.add("hidden"); }
+
+$("btnShare").onclick = openShareModal;
+$("btnCloseShare").onclick = closeShareModal;
+$("shareModal").onclick = e => { if (e.target === $("shareModal")) closeShareModal(); };
+
+$("btnShareNative").onclick = async () => {
+  const payload = getSharePayload();
+  try {
+    const data = { title: "Мессенджер", text: payload.invite };
+    if (payload.link && payload.link.startsWith("http")) data.url = payload.link;
+    await navigator.share(data);
+    closeShareModal();
+  } catch (e) {
+    if (e && e.name !== "AbortError") showToast("Не удалось открыть меню «Поделиться»");
+  }
+};
+$("btnCopyInvite").onclick = async () => {
+  const ok = await copyText(getSharePayload().invite);
+  showToast(ok ? "Приглашение скопировано" : "Не удалось скопировать");
+};
+$("btnCopyCode").onclick = async () => {
+  const ok = await copyText(room);
+  showToast(ok ? "Код комнаты скопирован" : "Не удалось скопировать");
+};
+$("btnMakeInvite").onclick = async () => {
+  const phoneRaw = $("invitePhone").value.trim();
+  if (!phoneRaw) { showToast("Введите номер получателя"); $("invitePhone").focus(); return; }
+  if (normalizePhone(phoneRaw).length < 10) { showToast("Введите корректный номер телефона"); return; }
+  const ttl = parseInt($("inviteTTL").value, 10) || 1440;
+  try {
+    const link = await buildInviteLink(phoneRaw, ttl);
+    lastInviteLink = link;
+    $("inviteLinkBox").textContent = link;
+    $("inviteResult").style.display = "block";
+    showToast("Защищённая ссылка создана");
+  } catch (e) { showToast("Не удалось создать ссылку"); }
+};
+$("btnCopyInviteLink").onclick = async () => {
+  if (!lastInviteLink) return;
+  const ok = await copyText(lastInviteLink);
+  showToast(ok ? "Ссылка скопирована" : "Не удалось скопировать");
+};
+$("btnShareInviteLink").onclick = async () => {
+  if (!lastInviteLink) return;
+  if (typeof navigator.share !== "function") {
+    const ok = await copyText(lastInviteLink);
+    showToast(ok ? "Ссылка скопирована" : "Не удалось поделиться");
+    return;
+  }
+  try {
+    await navigator.share({ title: "Мессенджер", text: `Присоединяйся в мессенджер! Комната: ${room}`, url: lastInviteLink });
+  } catch (e) {
+    if (e && e.name !== "AbortError") showToast("Не удалось открыть меню «Поделиться»");
+  }
+};
+
+// ─── Профиль ───
+function openProfile() {
+  $("profileNick").value = nick;
+  $("profilePhone").value = localStorage.getItem("msgr_phone") || $("phoneInput").value || "";
+  applyAvatarToUI();
+  $("profileModal").classList.remove("hidden");
+}
+function closeProfile() { $("profileModal").classList.add("hidden"); }
+
+$("btnProfile").onclick = openProfile;
+$("btnCloseProfile").onclick = closeProfile;
+$("profileModal").onclick = e => { if (e.target === $("profileModal")) closeProfile(); };
+
+$("btnChangeAvatar").onclick = () => $("avatarInput").click();
+$("profileAvatar").onclick = () => $("avatarInput").click();
+$("setupAvatar").onclick = () => $("avatarInput").click();
+
+$("avatarInput").onchange = async e => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  await processAvatarFile(f);
+};
+
+$("btnSaveProfile").onclick = () => {
+  const newNick = $("profileNick").value.trim();
+  const newPhone = $("profilePhone").value.trim();
+  if (!newNick) { showToast("Введите имя"); return; }
+  nick = newNick;
+  localStorage.setItem("msgr_nick", newNick);
+  localStorage.setItem("msgr_phone", newPhone);
+  $("nickInput").value = newNick;
+  $("phoneInput").value = newPhone;
+  if (room && client && connected) broadcastAvatar();
+  showToast("Профиль сохранён");
+  closeProfile();
+};
+
+// ─── Вход/выход ───
+async function enterChat() {
+  const n = $("nickInput").value.trim();
+  const r = $("roomInput").value.trim();
+  const ph = $("phoneInput").value.trim();
+
+  if (!n) { alert("Введите имя"); return; }
+  if (!r) { alert("Введите код комнаты"); return; }
+
+  if (inviteData) {
+    if (inviteData.e && Date.now() > inviteData.e) {
+      alert("Срок действия приглашения истёк. Попросите отправить новое.");
+      clearInvite(); return;
+    }
+    if (inviteData.r && r.toLowerCase() !== String(inviteData.r).toLowerCase()) {
+      alert("Это приглашение предназначено для другой комнаты."); return;
+    }
+    if (inviteData.p) {
+      if (!ph) { alert("Приглашение привязано к номеру телефона. Введите номер, на который оно было отправлено."); $("phoneInput").focus(); return; }
+      if (!phonesMatch(ph, inviteData.p)) { alert("Приглашение привязано к другому номеру телефона."); $("phoneInput").focus(); return; }
+    }
+  }
+
+  $("btnEnter").disabled = true;
+  $("btnEnter").textContent = "Подготовка...";
+
+  try {
+    nick = n;
+    room = r;
+    localStorage.setItem("msgr_nick", n);
+    localStorage.setItem("msgr_room", r);
+    localStorage.setItem("msgr_phone", ph);
+
+    await ensureMqtt();
+    await setupCrypto(r);
+
+    seenIds = new Set();
+    history = [];
+    avatars = {};
+    $("messages").innerHTML = "";
+    loadHistory();
+
+    $("setupScreen").style.display = "none";
+    $("chatScreen").style.display = "flex";
+    $("roomTitle").textContent = "Комната: " + r;
+    applyAvatarToUI();
+
+    for (const hm of history) {
+      seenIds.add(hm.id);
+      if (hm.uid && hm.av) avatars[hm.uid] = hm.av;
+      else if (hm.from && hm.av) avatars[hm.from] = hm.av;
+      appendMsg(hm, { noScroll: true });
+    }
+    if (history.length) scrollBottom(true);
+
+    connectMqtt();
+    initAudio();
+
+    if (inviteData) clearInvite();
+  } catch (e) {
+    alert(e.message || "Ошибка входа");
+  } finally {
+    $("btnEnter").disabled = false;
+    $("btnEnter").textContent = "Войти в чат";
+  }
+}
+
+function leaveRoom() {
+  if (!confirm("Выйти из комнаты? История этой комнаты сохранится на телефоне.")) return;
+  disconnectMqtt();
+  pendingQueue = [];
+  closeShareModal();
+  closeProfile();
+  $("galleryModal").classList.add("hidden");
+  $("chatScreen").style.display = "none";
+  $("setupScreen").style.display = "flex";
+  $("roomInput").value = "";
+  $("inviteHint").style.display = "none";
+  $("btnEnter").disabled = false;
+  $("btnEnter").textContent = "Войти в чат";
+  clearInvite();
+  applyAvatarToUI();
+}
+
+$("btnEnter").onclick = enterChat;
+$("roomInput").addEventListener("keydown", e => { if (e.key === "Enter") enterChat(); });
+$("nickInput").addEventListener("keydown", e => { if (e.key === "Enter") $("phoneInput").focus(); });
+$("phoneInput").addEventListener("keydown", e => { if (e.key === "Enter") $("roomInput").focus(); });
+
+$("btnSend").onclick = sendMessage;
+$("msgInput").addEventListener("input", autoGrow);
+$("msgInput").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+});
+$("msgInput").addEventListener("focus", () => setTimeout(() => scrollBottom(true), 200));
+$("btnLeave").onclick = leaveRoom;
+
+$("btnPhoto").onclick = () => $("photoInput").click();
+$("photoInput").onchange = async e => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  await sendPhotoFile(f);
+};
+
+// ─── Стартовая инициализация ───
+const savedNick = localStorage.getItem("msgr_nick") || "";
+const savedPhone = localStorage.getItem("msgr_phone") || "";
+const savedRoom = localStorage.getItem("msgr_room") || "";
+if (savedNick) $("nickInput").value = savedNick;
+if (savedPhone) $("phoneInput").value = savedPhone;
+if (savedRoom) $("roomInput").value = savedRoom;
+
+applyAvatarToUI();
+parseInviteFromUrl();
+
+document.addEventListener("touchstart", initAudio, { once: true });
+document.addEventListener("mousedown", initAudio, { once: true });
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
